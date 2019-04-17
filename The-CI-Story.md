@@ -3,7 +3,7 @@ Below we will try and simulate a development scenario to understand the differen
 
 Though before we begin one ci/cd guideline we will try to follow
           
-                       `Never Top-up on a failed stage unless fixing it `
+                Never Top-up on a failed stage unless fixing it
 
 What this means is that never add more code to failed branch or deploy to a broken env unless done to fix it . 
 
@@ -58,7 +58,7 @@ dev 2 is ready for the fix but , unfortunately Integration test fails for featur
 
 We have : 
   * feature A is tested completely and ready to be delivered to UAT 
-  * feature B is tested for integration and ready to be tested on SIT
+  * feature B is tested for integration and ready to be re-tested on SIT
   * feature C is tested and ready to be tested on SIT
   * feature D has failed integration
   * bugfix B ready to be merged . 
@@ -66,13 +66,20 @@ We have :
   * Branch A broken
 
 At this junction the maintainer has a couple of choices : 
- 1. Break the guideline and merge bugfix B to a broken Branch A to create an artifact to deploy to SIT : effort low : wait_time low
+ 1. Ignore the guideline and merge bugfix B to a broken Branch A to create an artifact to deploy to SIT : effort low : wait_time low
  2. Branch out from point 3 and create a new integration branch and merge the bugfix B to it and create artifact and deploy to SIT : effort medium : wait_time medium
  3. Ask dev 4 to undo the code he merged to branch B and merge and then continue : effort high : wait_time medium
  4. Wait for dev4 to fix the issue and merge to branch A and then continue  : effort high : wait_time unknown
 
-End of choice 1 will give you an artifact that cannot be promoted to UAT, SIT will remain broken , testing of feature B will be completed , and a still broken branch B
+Notice that at the end of all the above choices we cannot guarantee a working SIT  as there are other features which will be deployed to SIT with the fix for feature B and hence we cannot promise delivery 
 
-End of Choice 2 will give you an artifact which can be promoted to UAT, SIT will be fixed , but now we have 2 integration branches . 
+What if in choice 2 we branch out from point 2 instead of 3 ..... 
 
-End of choice 3 & 4 will give you an artifact which can be promoted to UAT, SIT will be fixed. 
+## Way 2
+
+At point 2 we create a new branch Branch B from which create the artifact and deploy that to SIT and testing fails. 
+Fast forwarding to the point when feature D is integrated to Branch A and breaks it with only one change bugfix B would be now created from Branch B. 
+
+So compared to the above situation we now have just one addition to it . 
+* Branch B with feature A and B 
+

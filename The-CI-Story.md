@@ -1,3 +1,5 @@
+Below We will try and simulate a development scenario 
+
 Lets assume that the sprint goal are the following features :-
 
 * feature A : api's getTask and getTasklist : dev1

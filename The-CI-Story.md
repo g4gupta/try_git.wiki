@@ -1,4 +1,11 @@
-Below We will try and simulate a development scenario 
+
+Below we will try and simulate a development scenario to understand the different aspects of continuous integration process. 
+
+Though before we begin one ci/cd guideline we will try to follow
+          
+                       `Never Top-up on a failed stage unless fixing it `
+
+What this means is that never add more code to failed branch or deploy to a broken env unless done to fix it . 
 
 Lets assume that the sprint goal are the following features :-
 
@@ -45,15 +52,27 @@ A artifact is created at point 2 in Branch A which is deployed to SIT for testin
 
 So dev2 now gets on to fix this , Branch A meanwhile has progressed to Point 3 and hence he branches out from there and starts fixing the issue in bugfix B branch. As was agreed in the arch that auth service call will be done through an adapter class which others can use too so dev2 starts fixing that class . 
 
-Meanwhile dev4 is ready with the code changes for feature D and has unit tested it . He now needs to do integration testing of Branch A with his feature integrated and although he is affected by the external auth call issue , he should be allowed to merge the changes in Branch A as that doesn't involve testing the actual service . 
+Meanwhile dev4 is ready with the code changes for feature D and has unit tested it . He now needs to do integration testing of Branch A with his feature integrated and although he is affected by the external auth call issue , he should be allowed to merge the changes in Branch A as that doesn't involve testing the actual service and follows the above guideline  
 
 dev 2 is ready for the fix but , unfortunately Integration test fails for feature D on branch A . Now lets evaluate the situation : 
 
 We have : 
-* feature A is tested completely and ready to be delivered to UAT 
-* feature B is tested for integration and ready to be tested on SIT
-* feature C is tested and ready to be tested on SIT
-* feature D has failed integration
-* bugfix B ready to be merged . 
+  * feature A is tested completely and ready to be delivered to UAT 
+  * feature B is tested for integration and ready to be tested on SIT
+  * feature C is tested and ready to be tested on SIT
+  * feature D has failed integration
+  * bugfix B ready to be merged . 
+  * SIT broken
+  * Branch A broken
 
+At this junction the maintainer has a couple of choices : 
+ 1. Break the guideline and merge bugfix B to a broken Branch A to create an artifact to deploy to SIT : effort low : wait_time low
+ 2. Branch out from point 3 and create a new integration branch and merge the bugfix B to it and create artifact and deploy to SIT : effort medium : wait_time medium
+ 3. Ask dev 4 to undo the code he merged to branch B and merge and then continue : effort high : wait_time medium
+ 4. Wait for dev4 to fix the issue and merge to branch A and then continue  : effort high : wait_time unknown
 
+End of choice 1 will give you an artifact that cannot be promoted to UAT, SIT will remain broken , testing of feature B will be completed , and a still broken branch B
+
+End of Choice 2 will give you an artifact which can be promoted to UAT, SIT will be fixed , but now we have 2 integration branches . 
+
+End of choice 3 & 4 will give you an artifact which can be promoted to UAT, SIT will be fixed. 
